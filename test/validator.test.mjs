@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rules, validate } from "../js/validator.js";
+import { rules, validate, validateField } from "../js/validator.js";
 
 test("valid input produces no errors", () => {
   const errors = validate(
@@ -76,4 +76,25 @@ test("matches compares fields", () => {
 test("fields absent from schema are ignored", () => {
   const errors = validate({ email: "a@b.co", extra: "ignored" }, { email: [rules.email] });
   assert.deepEqual(errors, {});
+});
+
+test("validateField returns first error or null", () => {
+  const schema = {
+    password: [
+      rules.required("Password"),
+      rules.minLength(8, "Password"),
+      rules.pattern(/\d/, "Need digit"),
+    ],
+    confirm: [rules.matches("password", "Passwords")],
+  };
+  assert.equal(validateField("password", { password: "secret12" }, schema), null);
+  assert.equal(
+    validateField("password", { password: "short" }, schema),
+    "Password must be at least 8 characters."
+  );
+  assert.equal(
+    validateField("confirm", { password: "secret12", confirm: "nope" }, schema),
+    "Passwords do not match."
+  );
+  assert.equal(validateField("unknown", { password: "x" }, schema), null);
 });
