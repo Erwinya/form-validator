@@ -1,14 +1,19 @@
+export function validateField(field, values, schema) {
+  const rulesForField = schema[field];
+  if (!rulesForField) return null;
+  const value = values[field] ?? "";
+  for (const rule of rulesForField) {
+    const message = rule(value, values);
+    if (message) return message;
+  }
+  return null;
+}
+
 export function validate(values, schema) {
   const errors = {};
-  for (const [field, rules] of Object.entries(schema)) {
-    const value = values[field] ?? "";
-    for (const rule of rules) {
-      const message = rule(value, values);
-      if (message) {
-        errors[field] = message;
-        break;
-      }
-    }
+  for (const field of Object.keys(schema)) {
+    const message = validateField(field, values, schema);
+    if (message) errors[field] = message;
   }
   return errors;
 }
