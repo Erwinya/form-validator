@@ -19,23 +19,23 @@
     <form id="signup" class="panel" novalidate>
       <div class="field">
         <label for="name">Full name</label>
-        <input id="name" name="name" type="text" autocomplete="name" />
-        <p class="error" data-error-for="name"></p>
+        <input id="name" name="name" type="text" autocomplete="name" aria-describedby="error-name" />
+        <p class="error" id="error-name" data-error-for="name"></p>
       </div>
       <div class="field">
         <label for="email">Email</label>
-        <input id="email" name="email" type="email" autocomplete="email" />
-        <p class="error" data-error-for="email"></p>
+        <input id="email" name="email" type="email" autocomplete="email" aria-describedby="error-email" />
+        <p class="error" id="error-email" data-error-for="email"></p>
       </div>
       <div class="field">
         <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="new-password" />
-        <p class="error" data-error-for="password"></p>
+        <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="error-password" />
+        <p class="error" id="error-password" data-error-for="password"></p>
       </div>
       <div class="field">
         <label for="confirm">Confirm password</label>
-        <input id="confirm" name="confirm" type="password" autocomplete="new-password" />
-        <p class="error" data-error-for="confirm"></p>
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" aria-describedby="error-confirm" />
+        <p class="error" id="error-confirm" data-error-for="confirm"></p>
       </div>
       <button type="submit" class="btn">Create account</button>
       <p id="form-status" class="status" role="status" aria-live="polite"></p>

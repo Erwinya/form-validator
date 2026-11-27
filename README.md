@@ -4,7 +4,7 @@ Small client-side validation engine with reusable rules and accessible inline er
 
 ## Status
 
-Library + signup demo with unit tests and CI. No build step or CLI.
+Library + signup demo with field-level validation, unit tests, and CI. No build step or CLI.
 
 ## Screenshot
 
@@ -21,29 +21,31 @@ Then open http://localhost:5182
 ## Test
 
 ```powershell
-node --check js/validator.js
-node --check js/app.js
-node --test test/validator.test.mjs
+npm run check
+npm test
 ```
 
 ## Module
 
 ```js
-import { validate, rules } from "./js/validator.js";
+import { validate, validateField, rules } from "./js/validator.js";
 
-const errors = validate(
-  { email: "a@b.co", password: "secret12", confirm: "secret12" },
-  {
-    email: [rules.required("Email"), rules.email],
-    password: [
-      rules.required("Password"),
-      rules.minLength(6, "Password"),
-      rules.pattern(/\d/, "Password must include a number."),
-    ],
-    confirm: [rules.matches("password", "Passwords")],
-  }
-);
+const schema = {
+  email: [rules.required("Email"), rules.email],
+  password: [
+    rules.required("Password"),
+    rules.minLength(6, "Password"),
+    rules.pattern(/\d/, "Password must include a number."),
+  ],
+  confirm: [rules.matches("password", "Passwords")],
+};
+
+const values = { email: "a@b.co", password: "secret12", confirm: "secret12" };
+const errors = validate(values, schema);
+const emailError = validateField("email", values, schema);
 ```
+
+The demo validates only the edited field on `input`, and runs full-form validation on submit. Error paragraphs are linked with `aria-describedby`.
 
 Blank values skip non-required rules (`minLength`, `maxLength`, `email`, `pattern`). Use `required()` when presence matters.
 

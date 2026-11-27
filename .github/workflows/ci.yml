@@ -14,11 +14,9 @@ jobs:
         with:
           node-version: "20"
       - name: Syntax check
-        run: |
-          node --check js/validator.js
-          node --check js/app.js
+        run: npm run check
       - name: Unit tests
-        run: node --test test/validator.test.mjs
+        run: npm test
       - name: Required files
         run: |
           test -f index.html
@@ -26,3 +24,4 @@ jobs:
           test -f js/validator.js
           test -f js/app.js
           test -f test/validator.test.mjs
+          test -f package.json

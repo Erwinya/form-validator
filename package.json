@@ -1,0 +1,11 @@
+{
+  "name": "form-validator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Client-side form validation demo with reusable rules",
+  "scripts": {
+    "check": "node --check js/validator.js && node --check js/app.js",
+    "test": "node --test test/validator.test.mjs"
+  }
+}
