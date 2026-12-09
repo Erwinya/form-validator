@@ -25,13 +25,16 @@ npm run check
 npm test
 ```
 
+CI runs the same `check` and `test` scripts on Node 20 and 22 for every push to `master`/`main` and every pull request.
+
 ## Module
 
 ```js
-import { validate, validateField, rules } from "./js/validator.js";
+import { validate, validateField, isValid, rules } from "./js/validator.js";
 
 const schema = {
   email: [rules.required("Email"), rules.email],
+  role: [rules.required("Role"), rules.oneOf(["admin", "editor"], "Pick admin or editor.")],
   password: [
     rules.required("Password"),
     rules.minLength(6, "Password"),
@@ -40,14 +43,22 @@ const schema = {
   confirm: [rules.matches("password", "Passwords")],
 };
 
-const values = { email: "a@b.co", password: "secret12", confirm: "secret12" };
+const values = {
+  email: "a@b.co",
+  role: "editor",
+  password: "secret12",
+  confirm: "secret12",
+};
 const errors = validate(values, schema);
 const emailError = validateField("email", values, schema);
+const ok = isValid(values, schema);
 ```
 
 The demo validates only the edited field on `input`, and runs full-form validation on submit. Error paragraphs are linked with `aria-describedby`.
 
-Blank values skip non-required rules (`minLength`, `maxLength`, `email`, `pattern`). Use `required()` when presence matters.
+Blank values skip non-required rules (`minLength`, `maxLength`, `email`, `pattern`, `oneOf`). Use `required()` when presence matters.
+
+`validate` / `validateField` ignore null schemas, non-array rule lists, and non-function entries. Invalid pattern strings fail closed with the provided message instead of throwing.
 
 ## Built-in rules
 
@@ -57,8 +68,11 @@ Blank values skip non-required rules (`minLength`, `maxLength`, `email`, `patter
 | `rules.minLength(n, label?)` | Minimum string length |
 | `rules.maxLength(n, label?)` | Maximum string length |
 | `rules.email` | Basic email shape check |
-| `rules.pattern(regex, message?)` | Custom regex (safe with `/g`/`/y`) |
+| `rules.pattern(regex, message?)` | Custom regex (safe with `/g`/`/y` and bad strings) |
+| `rules.oneOf(options, message?)` | Value must be in the allowlist |
 | `rules.matches(otherField, label?)` | Must equal another field |
+
+Helpers: `validate(values, schema)`, `validateField(field, values, schema)`, `isValid(values, schema)`.
 
 ## License
 
