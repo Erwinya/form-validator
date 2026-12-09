@@ -1,9 +1,25 @@
+function isBlank(value) {
+  return !String(value).trim();
+}
+
+function asObject(value) {
+  return value && typeof value === "object" ? value : {};
+}
+
+function asRules(rulesForField) {
+  return Array.isArray(rulesForField) ? rulesForField : [];
+}
+
 export function validateField(field, values, schema) {
-  const rulesForField = schema[field];
-  if (!rulesForField) return null;
-  const value = values[field] ?? "";
+  if (!schema || typeof schema !== "object") return null;
+  const rulesForField = asRules(schema[field]);
+  if (!rulesForField.length) return null;
+
+  const bag = asObject(values);
+  const value = bag[field] ?? "";
   for (const rule of rulesForField) {
-    const message = rule(value, values);
+    if (typeof rule !== "function") continue;
+    const message = rule(value, bag);
     if (message) return message;
   }
   return null;
@@ -11,6 +27,7 @@ export function validateField(field, values, schema) {
 
 export function validate(values, schema) {
   const errors = {};
+  if (!schema || typeof schema !== "object") return errors;
   for (const field of Object.keys(schema)) {
     const message = validateField(field, values, schema);
     if (message) errors[field] = message;
@@ -18,8 +35,8 @@ export function validate(values, schema) {
   return errors;
 }
 
-function isBlank(value) {
-  return !String(value).trim();
+export function isValid(values, schema) {
+  return Object.keys(validate(values, schema)).length === 0;
 }
 
 export const rules = {
@@ -50,12 +67,24 @@ export const rules = {
 
   pattern: (regex, message = "Enter a valid value.") => (value) => {
     if (isBlank(value)) return null;
-    const source = regex instanceof RegExp ? regex.source : String(regex);
-    const flags = regex instanceof RegExp ? regex.flags.replace(/[gy]/g, "") : "";
-    const re = new RegExp(source, flags);
-    return re.test(String(value)) ? null : message;
+    try {
+      const source = regex instanceof RegExp ? regex.source : String(regex);
+      const flags = regex instanceof RegExp ? regex.flags.replace(/[gy]/g, "") : "";
+      const re = new RegExp(source, flags);
+      return re.test(String(value)) ? null : message;
+    } catch {
+      return message;
+    }
   },
 
-  matches: (otherField, label = "Fields") => (value, all) =>
-    value === all[otherField] ? null : `${label} do not match.`,
+  oneOf: (options, message = "Choose a valid option.") => (value) => {
+    if (isBlank(value)) return null;
+    const allowed = Array.isArray(options) ? options.map(String) : [];
+    return allowed.includes(String(value)) ? null : message;
+  },
+
+  matches: (otherField, label = "Fields") => (value, all) => {
+    const other = asObject(all)[otherField];
+    return value === other ? null : `${label} do not match.`;
+  },
 };
