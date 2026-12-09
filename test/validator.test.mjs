@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rules, validate, validateField } from "../js/validator.js";
+import { isValid, rules, validate, validateField } from "../js/validator.js";
 
 test("valid input produces no errors", () => {
   const errors = validate(
@@ -97,4 +97,35 @@ test("validateField returns first error or null", () => {
     "Passwords do not match."
   );
   assert.equal(validateField("unknown", { password: "x" }, schema), null);
+});
+
+test("guards ignore null schema values and non-function rules", () => {
+  assert.deepEqual(validate({ email: "a@b.co" }, null), {});
+  assert.deepEqual(validate(null, { email: [rules.email] }), {});
+  assert.equal(validateField("email", { email: "bad" }, null), null);
+  assert.equal(validateField("email", null, { email: [rules.email] }), null);
+  assert.deepEqual(validate({ role: "x" }, { role: "not-an-array" }), {});
+  assert.deepEqual(
+    validate({ role: "x" }, { role: ["skip", rules.oneOf(["admin"], "bad role")] }),
+    { role: "bad role" },
+  );
+});
+
+test("isValid mirrors empty error map", () => {
+  const schema = { email: [rules.required("Email"), rules.email] };
+  assert.equal(isValid({ email: "a@b.co" }, schema), true);
+  assert.equal(isValid({ email: "bad" }, schema), false);
+});
+
+test("oneOf allowlist and invalid pattern strings", () => {
+  assert.equal(rules.oneOf(["a", "b"], "pick")("a"), null);
+  assert.equal(rules.oneOf(["a", "b"], "pick")("c"), "pick");
+  assert.equal(rules.oneOf(["a", "b"], "pick")("   "), null);
+  assert.equal(rules.oneOf(null, "pick")("a"), "pick");
+  assert.equal(rules.pattern("(", "bad regex")("abc"), "bad regex");
+});
+
+test("matches tolerates missing values bag", () => {
+  assert.equal(rules.matches("password", "Passwords")("x"), "Passwords do not match.");
+  assert.equal(rules.matches("password", "Passwords")("x", null), "Passwords do not match.");
 });
